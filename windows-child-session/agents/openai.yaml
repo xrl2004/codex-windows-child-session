@@ -1,0 +1,4 @@
+interface:
+  display_name: "Windows 子会话"
+  short_description: "在独立 Windows 子会话中测试桌面应用、控件与键鼠输入"
+  default_prompt: "使用 $windows-child-session 在子会话中验证目标应用，避免干扰主桌面。"

@@ -1,0 +1,15 @@
+# Local builds, job data and personal settings
+*.exe
+*.dll
+*.pdb
+*.lnk
+*.zip
+*.log
+*.png
+*.json
+*.env
+consent.txt
+.package-id
+CodexChildSessionShare/
+.vs/
+.vscode/
