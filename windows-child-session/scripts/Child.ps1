@@ -1,3 +1,5 @@
+# Copyright (C) 2027 xrl2004
+# SPDX-License-Identifier: GPL-3.0-only
 [CmdletBinding()]
 param(
  [Parameter(Position=0)][ValidateSet('status','connect','disconnect','stop','resume','windows','launch','inspect','invoke','shot','focus','move','click','drag','scroll','text','key')][string]$Action='status',

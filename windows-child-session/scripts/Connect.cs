@@ -1,3 +1,5 @@
+// Copyright (C) 2027 xrl2004
+// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;

@@ -1,3 +1,5 @@
+# Copyright (C) 2027 xrl2004
+# SPDX-License-Identifier: GPL-3.0-only
 $ErrorActionPreference='Stop'
 $fw="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
 foreach($file in 'ChildWorker.exe','ChildConnect.exe'){

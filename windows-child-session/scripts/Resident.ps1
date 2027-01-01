@@ -1,3 +1,5 @@
+# Copyright (C) 2027 xrl2004
+# SPDX-License-Identifier: GPL-3.0-only
 param([ValidateSet('install','remove','status')][string]$Mode='status',[switch]$Confirmed)
 $ErrorActionPreference='Stop'
 $root=Join-Path $env:LOCALAPPDATA 'CodexChildSessionShare'

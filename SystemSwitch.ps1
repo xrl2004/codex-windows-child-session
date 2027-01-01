@@ -1,3 +1,5 @@
+# Copyright (C) 2027 xrl2004
+# SPDX-License-Identifier: GPL-3.0-only
 param([Parameter(Mandatory=$true)][ValidateSet('enable','disable')][string]$Mode,[switch]$Confirmed)
 $ErrorActionPreference='Stop'
 if(!$Confirmed){throw 'System-wide change. Review first and explicitly confirm.'}

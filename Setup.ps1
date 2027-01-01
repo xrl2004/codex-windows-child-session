@@ -1,3 +1,5 @@
+# Copyright (C) 2027 xrl2004
+# SPDX-License-Identifier: GPL-3.0-only
 [CmdletBinding()]
 param([Parameter(Position=0)][ValidateSet('check','install','uninstall')][string]$Action='check',
       [ValidateSet('ask','scoped')][string]$Consent='ask')
@@ -62,6 +64,7 @@ foreach($rel in 'SKILL.md','agents\openai.yaml','references\commands.md','script
  [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file))
  Copy-Item -LiteralPath (Join-Path $src $rel) -Destination $file
 }
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'LICENSE') -Destination (Join-Path $stage 'LICENSE')
 & "$stage\scripts\Build.ps1"
 [IO.File]::WriteAllText("$stage\consent.txt",$Consent)
 [IO.File]::WriteAllText("$stage\.package-id",$marker)
