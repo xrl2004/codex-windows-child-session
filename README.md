@@ -2,17 +2,38 @@
 
 让 Codex 在本机 Windows 子会话中操作应用。适合一边在主桌面工作，一边让助手验证窗口、控件、截图、键盘、鼠标、拖动和滚动。使用 Windows 原生子会话、RDP ActiveX、UI Automation 和本地临时计划任务。安装包只含源代码和文档，编译时不下载依赖。
 
-**先了解边界。** 子会话有自己的桌面，仍使用真实账户，文件、应用配置和部分服务可能共享。某些应用会在其他会话激活已有窗口，某些自启项会再运行一次。首次连接可能显示 Windows 验证框。不要把它当作安全沙箱，不要同时运行多套客户端。一次只让一个任务控制桌面。启动器只内置记事本、画图、计算器，已在子会话打开的其他应用可以按进程名定位。游戏、管理员窗口、挂起应用和受保护内容没有兼容保证。
-
 ## 复制给 AI 自动安装
 
-**点下方代码块右上角的复制按钮，粘贴给能在你电脑上运行 PowerShell 的 AI 助手。** 这段话用于 AI 对话框。安装目标是当前用户的 Codex，默认每次界面操作前询问。已有同名技能时会停止，不会覆盖。
+### 方式一 · 一句话安装（推荐）
+
+打开 Codex 或其他能在本机运行 PowerShell 的 AI 助手，复制这句话发给它。
+
+```text
+帮我安装这个 skill：https://github.com/xrl2004/codex-windows-child-session
+```
+
+### 方式二 · 通用 CLI
+
+已安装 Node.js 的用户可以在目标项目目录运行 [Vercel Skills CLI](https://github.com/vercel-labs/skills)。
+
+```bash
+npx skills add xrl2004/codex-windows-child-session
+```
+
+按提示选择目标助手，指定 Codex 可在末尾加 `-a codex`。若已安装同名技能，请先确认版本和位置，避免覆盖。CLI 只安装技能文件。首次使用前，请让助手在技能目录运行 `.\scripts\Build.ps1` 完成本地编译和自测。通过 CLI 安装的副本由 CLI 管理。
+
+> **适用环境**　Windows x64、普通权限 PowerShell 7。其他助手的兼容性尚未实测。安装不包括启用系统功能、登录或设置自启。
+
+**给安装助手**　用户只提供仓库链接时，请按下方「详细安装指令」完成校验、安装和验证。目标为当前用户的 Codex。若用户指定其他助手，先确认它的技能目录和脚本支持。两种方式选一种即可。
+
+<details>
+<summary>详细安装指令（固定版本与 SHA-256 校验）</summary>
 
 ```text
 请在这台 Windows 电脑上帮我安装 Codex 技能 windows-child-session v0.1.1。
 请直接执行下载、校验、安装和验证，最后用中文报告结果。仅授权安装技能，不授权操作桌面或登录。
 
-请使用普通权限的 64 位 PowerShell 7，遵守本机规则。先确认是 Windows x64，检查当前用户的 CODEX_HOME（未设置时取 $HOME\.codex）。若 skills\windows-child-session 已存在，保留原样并停止。不要更改 CODEX_HOME。
+请使用普通权限的 64 位 PowerShell 7，遵守本机规则。先确认是 Windows x64，检查当前用户的 CODEX_HOME（未设置时取 $HOME\.codex）。检查用户级和当前项目的 .agents/skills 及 Codex 技能目录。若同名技能已存在，保留原样并停止。不要更改 CODEX_HOME。
 
 在新建的唯一临时目录下载此官方发行包：
 https://github.com/xrl2004/codex-windows-child-session/releases/download/v0.1.1/codex-windows-child-session-0.1.1.zip
@@ -25,6 +46,8 @@ https://github.com/xrl2004/codex-windows-child-session/releases/download/v0.1.1/
 
 遇到权限、策略、网络或环境问题时停止并说明原因。不要提权、绕过策略、改系统开关、设自启、连接子会话、索取密码或改全局规则。仅清理本次创建的下载临时目录。成功后告诉我如何在新 Codex 对话中使用 $windows-child-session。
 ```
+
+</details>
 
 <details>
 <summary>想自己执行？展开复制 PowerShell 7 安装代码</summary>
@@ -67,7 +90,9 @@ https://github.com/xrl2004/codex-windows-child-session/releases/download/v0.1.1/
 
 安装完成后，新建 Codex 对话，试着发送「请用 $windows-child-session 只检查子会话状态，暂时不要连接或操作桌面。」
 
-## 1　检查和安装
+**先了解边界。** 子会话有自己的桌面，仍使用真实账户，文件、应用配置和部分服务可能共享。某些应用会在其他会话激活已有窗口，某些自启项会再运行一次。首次连接可能显示 Windows 验证框。不要把它当作安全沙箱，不要同时运行多套客户端。一次只让一个任务控制桌面。启动器只内置记事本、画图、计算器，已在子会话打开的其他应用可以按进程名定位。游戏、管理员窗口、挂起应用和受保护内容没有兼容保证。
+
+## 1　手动检查和安装（Codex）
 
 目标为 x64 Windows 本地交互桌面。需 64 位 PowerShell、系统 .NET Framework 编译器、UI Automation、RDP ActiveX 和任务计划程序。先解压到独立目录，审阅源码，在该目录打开**普通权限 PowerShell 7**。不要在现用技能目录中解压或构建。
 
