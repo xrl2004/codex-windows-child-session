@@ -4,6 +4,69 @@
 
 **先了解边界。** 子会话有自己的桌面，仍使用真实账户，文件、应用配置和部分服务可能共享。某些应用会在其他会话激活已有窗口，某些自启项会再运行一次。首次连接可能显示 Windows 验证框。不要把它当作安全沙箱，不要同时运行多套客户端。一次只让一个任务控制桌面。启动器只内置记事本、画图、计算器，已在子会话打开的其他应用可以按进程名定位。游戏、管理员窗口、挂起应用和受保护内容没有兼容保证。
 
+## 复制给 AI 自动安装
+
+**点下方代码块右上角的复制按钮，粘贴给能在你电脑上运行 PowerShell 的 AI 助手。** 这段话用于 AI 对话框。安装目标是当前用户的 Codex，默认每次界面操作前询问。已有同名技能时会停止，不会覆盖。
+
+```text
+请在这台 Windows 电脑上帮我安装 Codex 技能 windows-child-session v0.1.1。
+请直接执行下载、校验、安装和验证，最后用中文报告结果。仅授权安装技能，不授权操作桌面或登录。
+
+请使用普通权限的 64 位 PowerShell 7，遵守本机规则。先确认是 Windows x64，检查当前用户的 CODEX_HOME（未设置时取 $HOME\.codex）。若 skills\windows-child-session 已存在，保留原样并停止。不要更改 CODEX_HOME。
+
+在新建的唯一临时目录下载此官方发行包：
+https://github.com/xrl2004/codex-windows-child-session/releases/download/v0.1.1/codex-windows-child-session-0.1.1.zip
+用 Get-FileHash -Algorithm SHA256 核对，忽略大小写。期望值为
+1524e01f7509d846b36963ae867aeecaa5897af201e868e86237a3060e1c46b8
+不匹配就停止。校验通过后用 Expand-Archive 解压，进入 codex-windows-child-session 目录。审阅 README.md、Setup.ps1 和构建脚本，确认与上述安装范围一致。
+
+运行 .\Setup.ps1 check 并解析 JSON。只有 readyForBuild 为 true 且 targetExists 为 false 才运行 .\Setup.ps1 install -Consent ask。
+检查 destination 下的 SKILL.md、LICENSE、scripts\ChildConnect.exe 和 scripts\ChildWorker.exe，确认 consent.txt 为 ask，再运行安装目录内的 .\scripts\Child.ps1 status，只读检查状态。安装成功与连接在线要分开报告。若 childEnabled 为 false，请说明还需要用户决定是否启用系统功能。
+
+遇到权限、策略、网络或环境问题时停止并说明原因。不要提权、绕过策略、改系统开关、设自启、连接子会话、索取密码或改全局规则。仅清理本次创建的下载临时目录。成功后告诉我如何在新 Codex 对话中使用 $windows-child-session。
+```
+
+<details>
+<summary>想自己执行？展开复制 PowerShell 7 安装代码</summary>
+
+以下脚本固定使用 [v0.1.1](https://github.com/xrl2004/codex-windows-child-session/releases/tag/v0.1.1)。请先审阅[安装器](https://github.com/xrl2004/codex-windows-child-session/blob/v0.1.1/Setup.ps1)和[构建步骤](https://github.com/xrl2004/codex-windows-child-session/blob/v0.1.1/windows-child-session/scripts/Build.ps1)。成功或失败时下载文件会保留在输出的临时目录中，方便核查。
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    if ($PSVersionTable.PSVersion.Major -lt 7 -or !$IsWindows -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
+        throw 'Use Windows x64 and 64-bit PowerShell 7.'
+    }
+    if (([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        throw 'Use a non-elevated shell.'
+    }
+    $homeDir = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+    if (Test-Path -LiteralPath (Join-Path $homeDir 'skills\windows-child-session')) { throw 'Already installed. No changes made.' }
+    $tmpDir = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N')))
+    Write-Host "Download folder: $($tmpDir.FullName)"
+    $file = Join-Path $tmpDir.FullName 'package.zip'
+    $url = 'https://github.com/xrl2004/codex-windows-child-session/releases/download/v0.1.1/codex-windows-child-session-0.1.1.zip'
+    Invoke-WebRequest -Uri $url -OutFile $file
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne '1524e01f7509d846b36963ae867aeecaa5897af201e868e86237a3060e1c46b8') {
+        throw 'SHA-256 mismatch. Stopped.'
+    }
+    Expand-Archive -LiteralPath $file -DestinationPath $tmpDir.FullName
+    $setup = Join-Path $tmpDir.FullName 'codex-windows-child-session\Setup.ps1'
+    $check = & $setup check | ConvertFrom-Json
+    if (!$check.readyForBuild -or $check.targetExists) { $check.checks; throw 'Check prerequisites and destination.' }
+    & $setup install -Consent ask
+    foreach ($item in 'SKILL.md','LICENSE','scripts\ChildWorker.exe','scripts\ChildConnect.exe') {
+        if (!(Test-Path -LiteralPath (Join-Path $check.destination $item) -PathType Leaf)) { throw "Missing $item" }
+    }
+    if ((Get-Content -Raw -LiteralPath (Join-Path $check.destination 'consent.txt')).Trim() -ne 'ask') { throw 'Check consent mode.' }
+    & (Join-Path $check.destination 'scripts\Child.ps1') status
+}
+```
+
+</details>
+
+安装完成后，新建 Codex 对话，试着发送「请用 $windows-child-session 只检查子会话状态，暂时不要连接或操作桌面。」
+
 ## 1　检查和安装
 
 目标为 x64 Windows 本地交互桌面。需 64 位 PowerShell、系统 .NET Framework 编译器、UI Automation、RDP ActiveX 和任务计划程序。先解压到独立目录，审阅源码，在该目录打开**普通权限 PowerShell 7**。不要在现用技能目录中解压或构建。
